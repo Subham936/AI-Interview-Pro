@@ -1,8 +1,26 @@
-
 import json
-import ollama
 
-MODEL_NAME = "llama3.2:3b"
+import streamlit as st
+from groq import Groq, RateLimitError
+
+MODEL_NAME = "openai/gpt-oss-20b"
+
+
+def ask_ai(prompt, **options):
+    client = Groq(api_key=st.secrets["GROQ_API_KEY"])
+
+    try:
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[{"role": "user", "content": prompt}],
+            **options
+        )
+    except RateLimitError:
+        raise RuntimeError(
+            "The free AI limit has been reached. Please try again later."
+        )
+
+    return response.choices[0].message.content
 
 
 # Generate interview questions
@@ -21,17 +39,11 @@ def generate_questions(job_role, difficulty, category, count=5):
     - Questions must match the selected job role.
     - Use clear professional language.
     - Avoid repeated questions.
-    - Return numbered questions only.
+    - Return numbered questions only, one per line, with no introduction.
+    - Do not use Markdown.
     """
 
-    response = ollama.chat(
-        model=MODEL_NAME,
-        messages=[
-            {"role": "user", "content": prompt}
-        ]
-    )
-
-    return response["message"]["content"]
+    return ask_ai(prompt)
 
 
 # Evaluate candidate answers
@@ -73,16 +85,10 @@ def evaluate_answer(question, answer, job_role):
     - Do not include Markdown or text outside JSON.
     """
 
-    response = ollama.chat(
-        model=MODEL_NAME,
-        messages=[
-            {"role": "user", "content": prompt}
-        ],
-        format="json"
-    )
+    content = ask_ai(prompt, response_format={"type": "json_object"})
 
     try:
-        result = json.loads(response["message"]["content"])
+        result = json.loads(content)
 
         score = max(0, min(10, int(result["score"])))
 
@@ -93,5 +99,5 @@ def evaluate_answer(question, answer, job_role):
             "suggestions": result.get("suggestions", [])
         }
 
-    except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+    except (ValueError, TypeError, KeyError):
         raise ValueError("AI returned an invalid evaluation.")
