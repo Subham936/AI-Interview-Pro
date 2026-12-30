@@ -35,7 +35,7 @@ AI-powered mock interview platform with voice interaction and automated feedback
 4. Download the AI model:
 
    ```bash
-   ollama pull llama3.2:3b
+   groq
    ```
 
 ## Run
