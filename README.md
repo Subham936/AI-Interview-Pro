@@ -5,7 +5,7 @@ AI-powered mock interview platform with voice interaction and automated feedback
 ## Requirements
 
 - Python 3
-- [Ollama](https://ollama.com/download), installed and running
+- Groq
 - An internet connection (for the interviewer's voice and speech-to-text)
 - A microphone (optional, you can type your answers)
 
