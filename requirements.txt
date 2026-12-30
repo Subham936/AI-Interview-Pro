@@ -1,1 +1,6 @@
 streamlit>=1.40,<2.0
+ollama
+edge-tts
+SpeechRecognition
+streamlit-mic-recorder
+imageio-ffmpeg
